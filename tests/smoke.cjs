@@ -39,12 +39,14 @@ const assert=require('node:assert/strict');
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
  await page.evaluate(()=>localStorage.setItem('nur-count',JSON.stringify(42)));
+ await page.evaluate(async()=>{for(const name of ['quran-offline-v1','nur-audio-v1']){const c=await caches.open(name);await c.put(location.origin+'/test-persistence',new Response('test'))}});
  await page.context().setOffline(true);
  try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.locator('[data-section="learn"]').click();
  await page.getByRole('heading',{name:'Алфавит',exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('nur-count'))),42);
+ assert.equal(await page.evaluate(async()=>{for(const name of ['quran-offline-v1','nur-audio-v1']){const c=await caches.open(name);if(!await c.match(location.origin+'/test-persistence'))return false}return true}),true);
  }finally{await page.context().setOffline(false)}
  assert.deepEqual(errors,[]);
  console.log(engine.name()+': smoke checks passed');
