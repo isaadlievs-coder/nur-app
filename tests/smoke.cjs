@@ -35,6 +35,17 @@ const assert=require('node:assert/strict');
  await page.goto('http://localhost:8765/index.html#hijri');
  await page.getByRole('button',{name:'День →',exact:true}).click();
  await page.getByRole('button',{name:'Сегодня',exact:true}).click();
+ await page.goto('http://localhost:8765/index.html#home');
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready});
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await page.evaluate(()=>localStorage.setItem('nur-count',JSON.stringify(42)));
+ await page.context().setOffline(true);
+ try{
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.locator('[data-section="learn"]').click();
+ await page.getByRole('heading',{name:'Алфавит',exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('nur-count'))),42);
+ }finally{await page.context().setOffline(false)}
  assert.deepEqual(errors,[]);
  console.log(engine.name()+': smoke checks passed');
  }finally{await browser.close()}
