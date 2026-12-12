@@ -10,12 +10,20 @@ const assert=require('node:assert/strict');
  await page.goto('http://localhost:8765/index.html#settings');
  await page.getByRole('heading',{name:'Размер арабского текста'}).waitFor();
  await page.goto('http://localhost:8765/index.html#home');
- for(const route of ['am','pm','sleep','wake','post','dua','tas','fav','qibla','hijri','prayer']){
+ for(const route of ['am','pm','sleep','wake','post','dua','tas','fav','qibla','hijri','prayer','asma','memorize','tajwid','qdua','hadith','remind','stats']){
  await page.evaluate(r=>location.hash=r,route);
  await page.waitForFunction(r=>location.hash==='#'+r,route);
  await page.waitForTimeout(100);
  assert.ok(await page.locator('#screen').innerText(),route);
  }
+ await page.goto('http://localhost:8765/index.html#asma');
+ await page.getByPlaceholder('Поиск имени или значения').fill('الرزاق');
+ await page.getByText('Найдено: 1 / 70',{exact:true}).waitFor();
+ await page.getByPlaceholder('Поиск имени или значения').fill('');
+ await page.getByText('Найдено: 70 / 70',{exact:true}).waitFor();
+ await page.goto('http://localhost:8765/index.html#remind');
+ await page.getByRole('button',{name:'Скачать события календаря'}).click();
+ await page.getByText('Укажите дату и все пять времён из расписания.').waitFor();
  assert.deepEqual(errors,[]);
  console.log(engine.name()+': smoke checks passed');
  }finally{await browser.close()}
