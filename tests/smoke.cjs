@@ -24,6 +24,17 @@ const assert=require('node:assert/strict');
  await page.goto('http://localhost:8765/index.html#remind');
  await page.getByRole('button',{name:'Скачать события календаря'}).click();
  await page.getByText('Укажите дату и все пять времён из расписания.').waitFor();
+ await page.goto('http://localhost:8765/index.html#qibla');
+ await page.getByPlaceholder('Широта',{exact:true}).fill('51.5074');
+ await page.getByPlaceholder('Долгота',{exact:true}).fill('-0.1278');
+ await page.getByRole('button',{name:'Рассчитать направление'}).click();
+ await page.getByText('119.0° от истинного севера',{exact:true}).waitFor();
+ await page.getByPlaceholder('Широта',{exact:true}).fill('90');
+ await page.getByRole('button',{name:'Рассчитать направление'}).click();
+ await page.getByText('Для этой точки однозначное направление не определяется.').waitFor();
+ await page.goto('http://localhost:8765/index.html#hijri');
+ await page.getByRole('button',{name:'День →',exact:true}).click();
+ await page.getByRole('button',{name:'Сегодня',exact:true}).click();
  assert.deepEqual(errors,[]);
  console.log(engine.name()+': smoke checks passed');
  }finally{await browser.close()}
