@@ -24,6 +24,11 @@ jobs:
           mkdir -p _site
           cp index.html manifest.json sw.js icon.svg _site/
           if [ -f preview-v05.html ]; then cp preview-v05.html _site/; fi
+          sudo apt-get update -qq
+          sudo apt-get install -y librsvg2-bin
+          for size in 180 192 512; do
+            rsvg-convert -w "$size" -h "$size" icon.svg -o "_site/icon-$size.png"
+          done
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
