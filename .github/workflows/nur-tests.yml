@@ -1,7 +1,7 @@
 name: NUR browser smoke tests
 on:
   push:
-    branches: [main]
+    branches: [main, nur-v0.7]
   workflow_dispatch:
 permissions:
   contents: read
